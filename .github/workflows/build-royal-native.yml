@@ -1,0 +1,92 @@
+name: Build Royal Launcher APK (Native arm64-v8a)
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ "v*" ]
+  workflow_dispatch:
+    inputs:
+      create_release:
+        description: "Publish APK as a GitHub Release for in-app auto-updates"
+        required: false
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+
+permissions:
+  contents: write
+
+env:
+  NDK_VERSION: "27.2.12479018"
+  CMAKE_VERSION: "3.22.1"
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK, NDK & CMake
+        uses: android-actions/setup-android@v3
+
+      - name: Install NDK and CMake
+        run: |
+          sdkmanager --install "ndk;${NDK_VERSION}" "cmake;${CMAKE_VERSION}"
+          echo "ANDROID_NDK_HOME=${ANDROID_HOME}/ndk/${NDK_VERSION}" >> $GITHUB_ENV
+
+      - name: Set up Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Decode debug keystore (if stored as base64)
+        run: |
+          if [ -f debug.keystore.base64 ] && [ ! -f debug.keystore ]; then
+            base64 -d debug.keystore.base64 > debug.keystore
+          elif [ ! -f debug.keystore ]; then
+            keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey \
+              -keypass android -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
+      - name: Build arm64-v8a Debug APK (with CMake/NDK native engine)
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Verify arm64-v8a native libraries & APK size
+        run: |
+          APK_PATH="$(ls app/build/outputs/apk/debug/*.apk | head -n 1)"
+          ls -lh "$APK_PATH"
+          echo "--- Native libraries inside APK ---"
+          unzip -l "$APK_PATH" | grep "lib/" || true
+
+      - name: Upload Royal Launcher APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: RoyalLauncher-arm64-debug
+          path: app/build/outputs/apk/debug/*.apk
+          retention-days: 14
+
+      - name: Publish GitHub Release (optional)
+        if: ${{ inputs.create_release == 'true' || startsWith(github.ref, 'refs/tags/v') }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if [[ "$TAG" != v* ]]; then
+            TAG="v1.0-${GITHUB_RUN_NUMBER}"
+          fi
+          APK_PATH="$(ls app/build/outputs/apk/debug/*.apk | head -n 1)"
+          gh release create "$TAG" "$APK_PATH" \
+            --title "Royal Launcher $TAG" \
+            --notes "Built with arm64-v8a NDK/CMake native engine (libpojavexec.so + libglfw.so)." \
+            || gh release upload "$TAG" "$APK_PATH" --clobber

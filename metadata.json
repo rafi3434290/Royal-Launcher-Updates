@@ -1,0 +1,6 @@
+{
+  "name": "Royal Launcher",
+  "description": "Minecraft Java launcher hub for Android with Modrinth one-click downloads, local JAR import, custom skin preview, live server ping, JVM tuning, backups, and console.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

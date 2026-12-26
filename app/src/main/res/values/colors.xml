@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="royal_bg">#FF0F0E17</color>
+    <color name="royal_surface">#FF181625</color>
+    <color name="royal_primary">#FF9372FF</color>
+    <color name="royal_lavender">#FFCFC2FF</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>

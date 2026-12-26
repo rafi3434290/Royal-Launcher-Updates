@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">Royal Launcher</string>
+    <string name="cd_royal_logo">Royal Launcher crown emblem</string>
+    <string name="cd_launch_game">Launch selected Minecraft instance</string>
+    <string name="cd_refresh_servers">Refresh all server statuses</string>
+    <string name="cd_import_jar">Import local JAR mod file</string>
+    <string name="cd_import_skin">Import custom PNG skin</string>
+    <string name="cd_add_server">Add multiplayer server</string>
+    <string name="cd_create_instance">Create new Minecraft instance</string>
+    <string name="cd_export_backup">Export instance backup archive</string>
+    <string name="cd_copy_command">Copy JVM launch command</string>
+    <string name="cd_clear_logs">Clear console logs</string>
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_delete">Delete item</string>
+    <string name="cd_download_mod">Download mod JAR</string>
+</resources>

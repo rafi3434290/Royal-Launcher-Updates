@@ -1,0 +1,30 @@
+Royal Launcher Native Execution Engine — GPL-3.0 Compliance Notice
+===================================================================
+
+This native C/JNI layer (`app/src/main/cpp/`) is licensed under the
+GNU General Public License v3.0 (GPL-3.0).
+
+Attribution & Origin:
+- Architecture and ABI contracts (libpojavexec.so / libglfw.so /
+  JNI_CreateJavaVM / ANativeWindow EGL bridge / LWJGL3 input queue)
+  are compatible with the open-source PojavLauncher project
+  (https://github.com/PojavLauncherTeam/PojavLauncher, GPL-3.0).
+- On-demand OpenJDK arm64 runtimes are fetched directly from
+  PojavLauncherTeam/android-openjdk-build-multiarch (GPL-2.0+CPE).
+
+Modifications made for Royal Launcher (2026):
+- Implemented clean self-contained `royal_pojavexec.c` and
+  `royal_glfw.c` targeting `arm64-v8a` only for minimal APK size.
+- Bound JNI entry points directly to
+  `com.example.data.runtime.RoyalNativeBridge`.
+- Added stdout/stderr pipe streaming back to Kotlin log viewer and
+  crash handler, plus graceful exit signaling.
+- Added lock-free ring buffer input event queue supporting touch look,
+  grab/cursor mode, virtual buttons, hotbar scroll, and text input.
+- Removed any dependency on external launcher packages or handoffs.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU General Public License v3.0 for more details:
+https://www.gnu.org/licenses/gpl-3.0.html
